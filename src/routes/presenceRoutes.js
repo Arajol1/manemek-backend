@@ -6,6 +6,13 @@ const { authorizeRole, authenticateToken } = require('../middlewares/auth');
 
 router.use(authenticateToken);
 
+// Configuration horaire et règles de présence (Lecture tous authentifiés, modification ADMIN uniquement)
+router.get('/config', presenceController.getConfig);
+router.put('/config', authorizeRole('ADMIN'), presenceController.updateConfig);
+
+// Journal journalier / plage de dates (jour, semaine, mois) avec présence, retards et absents
+router.get('/journal', authorizeRole('ADMIN', 'RESPONSABLE'), presenceController.getJournal);
+
 // Enregistrement manuel d'une présence ou absence (Admin/Responsable)
 router.post('/manual', authorizeRole('ADMIN', 'RESPONSABLE'), presenceController.enregistrerPointageManuel);
 // Statut de présence du jour pour chaque collaborateur

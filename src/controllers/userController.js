@@ -605,7 +605,7 @@ exports.deleteUser = async (req, res) => {
       }
     }
 
-    const { Mission, Affectation, Notification, MouvementEquipement, CompteRendu, MouvementPresence, Incident, HistoriqueActivite } = require('../models');
+    const { Mission, Affectation, Notification, MouvementEquipement, CompteRendu, MouvementPresence, PresenceJournaliere, Incident, HistoriqueActivite } = require('../models');
 
     // Empêcher la suppression s'il est responsable de missions
     const missions = await Mission.findAll({ where: { responsableId: id } });
@@ -621,6 +621,9 @@ exports.deleteUser = async (req, res) => {
     await MouvementEquipement.destroy({ where: { idUtilisateur: id } });
     await CompteRendu.destroy({ where: { idUtilisateur: id } });
     await MouvementPresence.destroy({ where: { idUtilisateur: id } });
+    if (PresenceJournaliere) {
+      await PresenceJournaliere.destroy({ where: { idUtilisateur: id } });
+    }
     await Incident.destroy({ where: { idUtilisateur: id } });
     if (HistoriqueActivite) {
       await HistoriqueActivite.destroy({ where: { idUtilisateur: id } });

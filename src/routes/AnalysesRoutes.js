@@ -3,7 +3,7 @@ const router = express.Router();
 const analyseController =  require('../controllers/AnalyseController');
 const { authenticateToken, authorizeRole } = require('../middlewares/auth');
 
-router.post
+// router.post
 
 // Route pour générer une analyse IA (Accessible uniquement aux administrateurs et responsables)
 router.post( '/', analyseController.genererAnalyse );

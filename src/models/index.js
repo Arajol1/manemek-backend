@@ -11,6 +11,8 @@ const Incident = require('./Incident');
 const Notification = require('./Notification');
 const MouvementEquipement = require('./MouvementEquipement');
 const HistoriqueActivite = require('./HistoriqueActivite');
+const PresenceJournaliere = require('./PresenceJournaliere');
+const PresenceConfig = require('./PresenceConfig');
 
 // Un Responsable (User avec rôle RESPONSABLE) peut créer 0..* Missions
 User.hasMany(Mission, { foreignKey: 'responsableId', as: 'missionsCrees' });
@@ -63,11 +65,17 @@ Equipement.hasMany(Incident, { foreignKey: 'idEquipement', as: 'incidents', onDe
 HistoriqueActivite.belongsTo(User, { foreignKey: 'idUtilisateur', as: 'utilisateur' });
 User.hasMany(HistoriqueActivite, { foreignKey: 'idUtilisateur', as: 'activites' });
 
+// Relation 1 - N entre PresenceJournaliere et User
+PresenceJournaliere.belongsTo(User, { foreignKey: 'idUtilisateur', as: 'utilisateur' });
+User.hasMany(PresenceJournaliere, { foreignKey: 'idUtilisateur', as: 'presencesJournalieres' });
+
 module.exports = {
   sequelize,
   AnalyseIA,
   CompteRendu,
   MouvementPresence,
+  PresenceJournaliere,
+  PresenceConfig,
   MouvementEquipement,
   Notification,
   Incident,

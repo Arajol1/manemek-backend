@@ -266,7 +266,7 @@ exports.updateMission = async (req, res) => {
   console.info(`[missionController.js] - updateMission : en cours...`);
   try {
     const { id } = req.params;
-    const { titre, description, dateDebut, dateFin, statut, priorite, localisation } = req.body;
+    const { titre, description, dateDebut, dateFin, statut, priorite, localisation, equipements } = req.body;
 
     const mission = await Mission.findByPk(id);
     if (!mission) {
@@ -289,6 +289,29 @@ exports.updateMission = async (req, res) => {
       priorite: priorite !== undefined ? priorite : mission.priorite,
       localisation: localisation !== undefined ? localisation : mission.localisation,
     });
+
+    // Mise à jour du matériel & équipements alloués si fourni dans la requête
+    if (Array.isArray(equipements)) {
+      const { Equipement } = require('../models');
+      await MouvementEquipement.destroy({ where: { idMission: id, type: 'SORTIE' } });
+
+      for (const item of equipements) {
+        if (!item.idEquipement) continue;
+        const eq = await Equipement.findByPk(item.idEquipement);
+        if (eq) {
+          const qte = Math.min(Math.max(1, parseInt(item.quantite, 10) || 1), eq.quantite || 1);
+          await MouvementEquipement.create({
+            idMission: mission.idMission,
+            idEquipement: eq.idEquipement,
+            idUtilisateur: req.user.idUtilisateur,
+            type: 'SORTIE',
+            etatAvant: eq.etat,
+            etatApres: eq.etat,
+            commentaire: `Affectation mission ${mission.titre} (${qte} unité(s))`
+          });
+        }
+      }
+    }
 
     if (isCriticalChange) {
       const affectations = await Affectation.findAll({ where: { missionId: id } });

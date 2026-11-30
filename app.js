@@ -89,6 +89,17 @@ try {
     app.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
     });
+
+    // Planificateur de clôture automatique des présences journalières (vérification chaque minute)
+    const { ensureDailyClosure } = require('./src/services/presenceDayService');
+    ensureDailyClosure().catch((err) =>
+      console.warn('⚠️ Clôture initiale présences:', err.message)
+    );
+    setInterval(() => {
+      ensureDailyClosure().catch((err) =>
+        console.warn('⚠️ Clôture périodique présences:', err.message)
+      );
+    }, 60 * 1000);
   } catch (error) {
     console.error('❌ Impossible de se connecter à la base de données :', error);
   }
